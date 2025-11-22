@@ -1,0 +1,73 @@
+<div class="app-container">
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <a routerLink="/" class="logo">
+        <span class="logo-icon">🅰️</span>
+        <span class="logo-text">{{ title() }}</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav">
+        @for (link of navLinks(); track link.path) {
+          <a 
+            [routerLink]="link.path" 
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            class="nav-link">
+            <span class="nav-icon">{{ link.icon }}</span>
+            <span class="nav-label">{{ link.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-btn" (click)="toggleMobileMenu()" [attr.aria-label]="'Toggle menu'">
+        @if (mobileMenuOpen()) {
+          <span class="menu-icon">✕</span>
+        } @else {
+          <span class="menu-icon">☰</span>
+        }
+      </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    @if (mobileMenuOpen()) {
+      <nav class="mobile-nav">
+        @for (link of navLinks(); track link.path) {
+          <a 
+            [routerLink]="link.path" 
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            (click)="closeMobileMenu()"
+            class="mobile-nav-link">
+            <span class="nav-icon">{{ link.icon }}</span>
+            <span class="nav-label">{{ link.label }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p class="footer-text">
+        Built with Angular 21 • Showcasing the latest features
+      </p>
+      <div class="footer-links">
+        <a href="https://angular.dev" target="_blank" rel="noopener" class="footer-link">
+          Documentation
+        </a>
+        <a href="https://github.com/angular/angular" target="_blank" rel="noopener" class="footer-link">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </footer>
+</div>

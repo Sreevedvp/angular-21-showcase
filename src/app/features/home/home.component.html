@@ -1,0 +1,123 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-icon">✨</span>
+        <span class="badge-text">Angular 21 Showcase</span>
+      </div>
+      
+      <h1 class="hero-title">
+        Experience the Future of
+        <span class="gradient-text">Angular Development</span>
+      </h1>
+      
+      <p class="hero-description">
+        Explore Angular 21's cutting-edge features including signal-based reactivity, 
+        AI-powered development with MCP integration, incremental hydration, and more.
+      </p>
+      
+      <div class="hero-actions">
+        <a routerLink="/mcp" class="btn btn-primary">
+          <span class="btn-icon">🤖</span>
+          Try AI Features
+        </a>
+        <a routerLink="/signals" class="btn btn-secondary">
+          <span class="btn-icon">⚡</span>
+          Explore Signals
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        @for (stat of stats(); track stat.label) {
+          <div class="stat-card">
+            <div class="stat-value">{{ stat.value }}</div>
+            <div class="stat-label">{{ stat.label }}</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="code-preview">
+        <div class="code-header">
+          <span class="code-dot red"></span>
+          <span class="code-dot yellow"></span>
+          <span class="code-dot green"></span>
+          <span class="code-title">app.component.ts</span>
+        </div>
+        <div class="code-content">
+          <pre><code><span class="keyword">import</span> {{ '{' }} Component, signal {{ '}' }} <span class="keyword">from</span> <span class="string">'&#64;angular/core'</span>;
+
+<span class="decorator">&#64;Component</span>({{ '{' }}
+  <span class="property">selector</span>: <span class="string">'app-root'</span>,
+  <span class="property">standalone</span>: <span class="boolean">true</span>
+{{ '}' }})
+<span class="keyword">export class</span> <span class="class">AppComponent</span> {{ '{' }}
+  <span class="comment">// Signal-based reactivity</span>
+  <span class="property">count</span> = <span class="function">signal</span>(<span class="number">0</span>);
+  
+  <span class="function">increment</span>() {{ '{' }}
+    <span class="keyword">this</span>.<span class="property">count</span>.<span class="function">update</span>(n => n + <span class="number">1</span>);
+  {{ '}' }}
+{{ '}' }}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights Section -->
+  <section class="highlights">
+    <div class="section-header">
+      <h2 class="section-title">What's New in Angular 21</h2>
+      <p class="section-description">
+        Discover the latest features and improvements that make Angular 21 the most powerful version yet
+      </p>
+    </div>
+
+    <div class="highlights-grid">
+      @for (highlight of highlights(); track highlight.title) {
+        <div class="highlight-card">
+          <div class="highlight-icon">{{ highlight.icon }}</div>
+          <h3 class="highlight-title">{{ highlight.title }}</h3>
+          <p class="highlight-description">{{ highlight.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="section-header">
+      <h2 class="section-title">Interactive Feature Demonstrations</h2>
+      <p class="section-description">
+        Explore each feature with live examples, code snippets, and hands-on demonstrations
+      </p>
+    </div>
+
+    <div class="features-grid">
+      @for (feature of features(); track feature.id) {
+        <app-feature-card [feature]="feature" />
+      }
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta">
+    <div class="cta-content">
+      <h2 class="cta-title">Ready to Build with Angular 21?</h2>
+      <p class="cta-description">
+        Start exploring the features and see how Angular 21 can transform your development experience
+      </p>
+      <div class="cta-actions">
+        <a routerLink="/mcp" class="btn btn-primary btn-large">
+          Get Started with AI
+        </a>
+        <a href="https://angular.dev" target="_blank" rel="noopener" class="btn btn-outline btn-large">
+          View Documentation
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

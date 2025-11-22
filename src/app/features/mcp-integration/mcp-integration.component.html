@@ -1,0 +1,297 @@
+<div class="mcp-container">
+  <!-- Header -->
+  <header class="mcp-header">
+    <div class="header-content">
+      <div class="header-title">
+        <h1>🤖 AI & MCP Integration</h1>
+        <p>Experience Model Context Protocol with AI-powered features</p>
+      </div>
+      
+      <div class="connection-controls">
+        <div class="status-indicator" [class]="statusDisplay().class">
+          <span class="status-icon">{{ statusDisplay().icon }}</span>
+          <span class="status-text">{{ statusDisplay().text }}</span>
+        </div>
+        
+        @if (!isConnected()) {
+          <button class="btn btn-primary" (click)="connectToMCP()">
+            Connect to MCP
+          </button>
+        } @else {
+          <button class="btn btn-secondary" (click)="disconnectFromMCP()">
+            Disconnect
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav">
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'chat'"
+      (click)="switchTab('chat')">
+      💬 AI Chat
+    </button>
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'tools'"
+      (click)="switchTab('tools')">
+      🔧 MCP Tools
+    </button>
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'code-gen'"
+      (click)="switchTab('code-gen')">
+      ⚡ Code Generation
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="mcp-main">
+    <!-- Chat Tab -->
+    @if (activeTab() === 'chat') {
+      <div class="chat-container">
+        <div class="chat-sidebar">
+          <div class="sidebar-section">
+            <h3>Features</h3>
+            <ul class="feature-list">
+              <li>✨ Real-time AI responses</li>
+              <li>🔄 Streaming support</li>
+              <li>📝 Context-aware conversations</li>
+              <li>🎯 MCP protocol integration</li>
+            </ul>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>Quick Actions</h3>
+            <button class="action-btn" (click)="clearChat()" [disabled]="!hasMessages()">
+              🗑️ Clear Chat
+            </button>
+            <button 
+              class="action-btn" 
+              (click)="sendStreamingMessage()" 
+              [disabled]="!canSendMessage()">
+              🌊 Send Streaming
+            </button>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>Try These Prompts</h3>
+            <div class="sample-prompts">
+              <button 
+                class="prompt-btn" 
+                (click)="userInput.set('Explain Angular signals'); sendMessage()">
+                Explain Angular signals
+              </button>
+              <button 
+                class="prompt-btn" 
+                (click)="userInput.set('What is MCP?'); sendMessage()">
+                What is MCP?
+              </button>
+              <button 
+                class="prompt-btn" 
+                (click)="userInput.set('Show me a reactive form example'); sendMessage()">
+                Show reactive form example
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-main">
+          <div class="chat-messages">
+            @if (!hasMessages()) {
+              <div class="empty-state">
+                <div class="empty-icon">💬</div>
+                <h3>Start a Conversation</h3>
+                <p>Connect to MCP and send a message to begin chatting with AI</p>
+              </div>
+            }
+
+            @for (message of chatMessages(); track message.id) {
+              <div class="message" [class]="'message-' + message.role">
+                <div class="message-avatar">
+                  @if (message.role === 'user') {
+                    <span>👤</span>
+                  } @else if (message.role === 'assistant') {
+                    <span>🤖</span>
+                  } @else {
+                    <span>ℹ️</span>
+                  }
+                </div>
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-role">{{ message.role }}</span>
+                    <span class="message-time">{{ message.timestamp | date:'short' }}</span>
+                  </div>
+                  <div class="message-text">{{ message.content }}</div>
+                </div>
+              </div>
+            }
+
+            @if (isProcessing()) {
+              <div class="message message-assistant">
+                <div class="message-avatar">
+                  <span>🤖</span>
+                </div>
+                <div class="message-content">
+                  <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="chat-input-container">
+            <textarea
+              class="chat-input"
+              [(ngModel)]="userInput"
+              (keydown)="handleKeyPress($event)"
+              [disabled]="!isConnected() || isProcessing()"
+              placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)"
+              rows="3"></textarea>
+            <button 
+              class="send-button"
+              (click)="sendMessage()"
+              [disabled]="!canSendMessage()">
+              <span class="send-icon">📤</span>
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Tools Tab -->
+    @if (activeTab() === 'tools') {
+      <div class="tools-container">
+        <div class="tools-header">
+          <h2>Available MCP Tools</h2>
+          <p>Explore the tools provided by the MCP server</p>
+        </div>
+
+        @if (availableTools().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">🔧</div>
+            <h3>No Tools Available</h3>
+            <p>Connect to an MCP server to see available tools</p>
+          </div>
+        } @else {
+          <div class="tools-grid">
+            @for (tool of availableTools(); track tool.name) {
+              <div class="tool-card">
+                <div class="tool-header">
+                  <h3 class="tool-name">{{ tool.name }}</h3>
+                  <button 
+                    class="tool-invoke-btn"
+                    (click)="invokeTool(tool)"
+                    [disabled]="!isConnected() || selectedTool() === tool">
+                    @if (selectedTool() === tool) {
+                      <span>⏳ Running...</span>
+                    } @else {
+                      <span>▶️ Invoke</span>
+                    }
+                  </button>
+                </div>
+                
+                <p class="tool-description">{{ tool.description }}</p>
+                
+                <div class="tool-parameters">
+                  <h4>Parameters:</h4>
+                  <ul>
+                    @for (param of tool.parameters; track param.name) {
+                      <li>
+                        <code>{{ param.name }}</code>
+                        <span class="param-type">{{ param.type }}</span>
+                        @if (param.required) {
+                          <span class="param-required">required</span>
+                        }
+                        <p class="param-desc">{{ param.description }}</p>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Code Generation Tab -->
+    @if (activeTab() === 'code-gen') {
+      <div class="codegen-container">
+        <div class="codegen-header">
+          <h2>AI-Powered Component Generation</h2>
+          <p>Describe a component and let AI generate the code for you</p>
+        </div>
+
+        <div class="codegen-content">
+          <div class="codegen-input-section">
+            <label for="component-desc" class="input-label">
+              Component Description
+            </label>
+            <textarea
+              id="component-desc"
+              class="codegen-input"
+              [(ngModel)]="componentDescription"
+              placeholder="Example: A user profile card with avatar, name, email, and a follow button"
+              rows="4"></textarea>
+            
+            <button 
+              class="btn btn-primary btn-large"
+              (click)="generateComponent()"
+              [disabled]="!isConnected() || componentDescription().trim().length === 0 || isProcessing()">
+              @if (isProcessing()) {
+                <span>⏳ Generating...</span>
+              } @else {
+                <span>✨ Generate Component</span>
+              }
+            </button>
+          </div>
+
+          @if (generatedComponent()) {
+            <div class="codegen-output">
+              <div class="output-header">
+                <h3>Generated Component: {{ generatedComponent()!.typescript.match(/class (\w+)/)?.[1] }}</h3>
+              </div>
+
+              <div class="code-tabs">
+                <div class="code-section">
+                  <h4>TypeScript</h4>
+                  <app-code-viewer 
+                    [code]="generatedComponent()!.typescript"
+                    [language]="'typescript'"
+                    [fileName]="generatedComponent()!.typescript.match(/class (\w+)/)?.[1] + '.component.ts'">
+                  </app-code-viewer>
+                </div>
+
+                <div class="code-section">
+                  <h4>Template</h4>
+                  <app-code-viewer 
+                    [code]="generatedComponent()!.template"
+                    [language]="'markup'"
+                    [fileName]="generatedComponent()!.typescript.match(/class (\w+)/)?.[1] + '.component.html'">
+                  </app-code-viewer>
+                </div>
+
+                <div class="code-section">
+                  <h4>Styles</h4>
+                  <app-code-viewer 
+                    [code]="generatedComponent()!.styles"
+                    [language]="'scss'"
+                    [fileName]="generatedComponent()!.typescript.match(/class (\w+)/)?.[1] + '.component.scss'">
+                  </app-code-viewer>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>
